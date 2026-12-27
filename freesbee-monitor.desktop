@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=System Monitor
+Name[pt_BR]=Monitor do Sistema
+GenericName=System Resource Monitor
+GenericName[pt_BR]=Monitor de Recursos do Sistema
+Comment=Monitor CPU, memory, ZFS, network, and running processes
+Comment[pt_BR]=Monitore CPU, memória, ZFS, rede e processos em execução
+Exec=freesbee-monitor
+Icon=freesbee-monitor
+Terminal=false
+Categories=System;Monitor;
+Keywords=monitor;system;cpu;memory;ram;zfs;arc;processes;network;disk;jails;
+Keywords[pt_BR]=monitor;sistema;cpu;memória;ram;zfs;arc;processos;rede;disco;jails;
