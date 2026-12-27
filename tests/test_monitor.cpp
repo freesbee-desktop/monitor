@@ -1,9 +1,14 @@
 #include "monitor_format.h"
 #include "sampler/demo_sampler.h"
+#include "sampler/system_sampler.h"
 
 #include <QLocale>
 #include <cstdio>
 #include <cstdlib>
+
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 using namespace freesbee::monitor;
 
@@ -92,13 +97,24 @@ void testDemoSampler()
     expect(!snap.fileSystems.isEmpty(), "demo filesystems populated");
     expect(!snap.processes.isEmpty(), "demo processes populated");
 
+    qint64 start2819 = 0;
+    qint64 start892 = 0;
+    for (const auto &p : snap.processes) {
+        if (p.pid == 2819)
+            start2819 = p.startTime;
+        if (p.pid == 892)
+            start892 = p.startTime;
+    }
+    expect(start2819 != 0, "demo processes have a start time");
+
     // Security policy: refuse system & foreign processes
-    expect(!sampler.sendSignal(0, false).ok, "refuse PID 0");
-    expect(!sampler.sendSignal(1, true).ok, "refuse PID 1");
-    expect(!sampler.sendSignal(892, false).ok, "refuse root-owned process");
+    expect(!sampler.sendSignal(0, 0, false).ok, "refuse PID 0");
+    expect(!sampler.sendSignal(1, 0, true).ok, "refuse PID 1");
+    expect(!sampler.sendSignal(892, start892, false).ok, "refuse root-owned process");
+    expect(!sampler.sendSignal(2819, start2819 + 1, false).ok, "refuse a reused PID (other start time)");
 
     // Allow own user process in demo mode
-    const ActionResult okStop = sampler.sendSignal(2819, false);
+    const ActionResult okStop = sampler.sendSignal(2819, start2819, false);
     expect(okStop.ok, "allow stopping own demo process");
     const SystemSnapshot after = sampler.sample();
     bool stillPresent = false;
@@ -107,6 +123,62 @@ void testDemoSampler()
             stillPresent = true;
     }
     expect(!stillPresent, "stopped demo process removed from snapshot");
+}
+
+// The real sampler of this platform, against real processes.
+void testPlatformSignalBoundaries()
+{
+    const auto sampler = createPlatformSampler(false);
+    expect(!sampler->sendSignal(0, 0, false).ok, "platform: refuse PID 0");
+    expect(!sampler->sendSignal(1, 0, true).ok, "platform: refuse PID 1");
+    expect(!sampler->sendSignal(::getpid(), 0, true).ok, "platform: refuse stopping itself");
+
+    // A child of ours, owned by this user.
+    const pid_t child = ::fork();
+    if (child == 0) {
+        ::sleep(30);
+        ::_exit(0);
+    }
+    expect(child > 0, "fork a child process");
+    if (child <= 0)
+        return;
+
+    const SystemSnapshot snap = sampler->sample();
+    qint64 childStart = 0;
+    bool childOwned = false;
+    for (const auto &p : snap.processes) {
+        if (p.pid == child) {
+            childStart = p.startTime;
+            childOwned = p.ownedByCurrentUser;
+        }
+    }
+    expect(childStart != 0, "platform: child listed with a start time");
+    expect(childOwned, "platform: child listed as ours");
+
+    // The PID with another start time stands for a process that has exited.
+    expect(!sampler->sendSignal(child, childStart + 1, false).ok, "platform: refuse a reused PID");
+    int status = 0;
+    expect(::waitpid(child, &status, WNOHANG) == 0, "platform: refused signal left the child running");
+
+    expect(sampler->sendSignal(child, childStart, false).ok, "platform: stop our own child");
+    expect(::waitpid(child, &status, 0) == child && WIFSIGNALED(status) && WTERMSIG(status) == SIGTERM,
+           "platform: child ended by SIGTERM");
+
+    // Another user's process (when there is one: CI may run everything as root).
+    for (const auto &p : snap.processes) {
+        if (p.pid > 1 && !p.ownedByCurrentUser && p.uid != static_cast<quint32>(::geteuid())) {
+            expect(!sampler->sendSignal(p.pid, p.startTime, false).ok, "platform: refuse another user's process");
+            break;
+        }
+    }
+}
+
+void testLocaleFormatting()
+{
+    QLocale::setDefault(QLocale(QLocale::Portuguese, QLocale::Brazil));
+    expect(formatBytes(static_cast<quint64>(18.4 * 1024 * 1024 * 1024)) == QStringLiteral("18,4 GiB"), "pt_BR formatBytes");
+    expect(formatPercent(28.44) == QStringLiteral("28,4%"), "pt_BR formatPercent");
+    QLocale::setDefault(QLocale::c());
 }
 
 } // namespace
@@ -119,6 +191,8 @@ int main()
     testSanitizationAndCpuMath();
     testProcessFilteringAndSorting();
     testDemoSampler();
+    testPlatformSignalBoundaries();
+    testLocaleFormatting();
 
     if (g_failures > 0) {
         std::fprintf(stderr, "%d test(s) failed.\n", g_failures);

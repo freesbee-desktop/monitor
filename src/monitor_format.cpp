@@ -1,11 +1,14 @@
 #include "monitor_format.h"
 
 #include <QChar>
+#include <QLocale>
 #include <algorithm>
 #include <cmath>
 
 namespace freesbee::monitor {
 
+// Numbers follow the default QLocale ("18.4 GiB" in English, "18,4 GiB" in
+// Portuguese); the tests fix it to C.
 QString formatBytes(quint64 bytes)
 {
     constexpr double KiB = 1024.0;
@@ -15,14 +18,14 @@ QString formatBytes(quint64 bytes)
 
     const double v = static_cast<double>(bytes);
     if (v >= TiB)
-        return QString::number(v / TiB, 'f', 2) + QStringLiteral(" TiB");
+        return QLocale().toString(v / TiB, 'f', 2) + QStringLiteral(" TiB");
     if (v >= GiB)
-        return QString::number(v / GiB, 'f', v >= 100.0 * GiB ? 0 : 1) + QStringLiteral(" GiB");
+        return QLocale().toString(v / GiB, 'f', v >= 100.0 * GiB ? 0 : 1) + QStringLiteral(" GiB");
     if (v >= MiB)
-        return QString::number(v / MiB, 'f', v >= 10.0 * MiB ? 0 : 1) + QStringLiteral(" MiB");
+        return QLocale().toString(v / MiB, 'f', v >= 10.0 * MiB ? 0 : 1) + QStringLiteral(" MiB");
     if (v >= KiB)
-        return QString::number(v / KiB, 'f', 0) + QStringLiteral(" KiB");
-    return QString::number(bytes) + QStringLiteral(" B");
+        return QLocale().toString(v / KiB, 'f', 0) + QStringLiteral(" KiB");
+    return QLocale().toString(bytes) + QStringLiteral(" B");
 }
 
 QString formatRate(double bytesPerSec)
@@ -35,12 +38,12 @@ QString formatRate(double bytesPerSec)
     constexpr double GiB = MiB * 1024.0;
 
     if (bytesPerSec >= GiB)
-        return QString::number(bytesPerSec / GiB, 'f', 2) + QStringLiteral(" GiB/s");
+        return QLocale().toString(bytesPerSec / GiB, 'f', 2) + QStringLiteral(" GiB/s");
     if (bytesPerSec >= MiB)
-        return QString::number(bytesPerSec / MiB, 'f', 1) + QStringLiteral(" MiB/s");
+        return QLocale().toString(bytesPerSec / MiB, 'f', 1) + QStringLiteral(" MiB/s");
     if (bytesPerSec >= KiB)
-        return QString::number(bytesPerSec / KiB, 'f', 0) + QStringLiteral(" KiB/s");
-    return QString::number(static_cast<quint64>(bytesPerSec)) + QStringLiteral(" B/s");
+        return QLocale().toString(bytesPerSec / KiB, 'f', 0) + QStringLiteral(" KiB/s");
+    return QLocale().toString(static_cast<quint64>(bytesPerSec)) + QStringLiteral(" B/s");
 }
 
 QString formatUptime(quint64 seconds)
@@ -61,7 +64,7 @@ QString formatPercent(double percent)
     if (!std::isfinite(percent))
         return QStringLiteral("0.0%");
     const double clamped = qBound(0.0, percent, 100.0);
-    return QString::number(clamped, 'f', 1) + QLatin1Char('%');
+    return QLocale().toString(clamped, 'f', 1) + QLatin1Char('%');
 }
 
 QString sanitizeText(const QString &raw, int maxLength)

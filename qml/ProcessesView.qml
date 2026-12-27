@@ -19,15 +19,21 @@ Item {
     function syncSelectedProcess() {
         if (!selectedProcess)
             return
+        // Match the start time too: a PID that was reused belongs to another
+        // process, and the selection must not move to it.
         const targetPid = selectedProcess.pid
+        const targetStart = selectedProcess.startTime
         const list = controller.processes
         for (let i = 0; i < list.length; ++i) {
-            if (list[i].pid === targetPid) {
+            if (list[i].pid === targetPid && list[i].startTime === targetStart) {
                 selectedProcess = list[i]
                 return
             }
         }
         selectedProcess = null
+        // The process exited: a confirmation for it has nothing left to act on.
+        if (confirmDialog.visible)
+            confirmDialog.close()
     }
 
     Connections {
@@ -534,10 +540,11 @@ Item {
                 onClicked: {
                     if (root.selectedProcess) {
                         const pid = Number(root.selectedProcess.pid)
+                        const startTime = Number(root.selectedProcess.startTime)
                         if (root.pendingForceQuit)
-                            root.controller.forceQuitProcess(pid)
+                            root.controller.forceQuitProcess(pid, startTime)
                         else
-                            root.controller.endProcess(pid)
+                            root.controller.endProcess(pid, startTime)
                     }
                     confirmDialog.close()
                 }

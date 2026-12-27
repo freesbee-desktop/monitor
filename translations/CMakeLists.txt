@@ -16,8 +16,13 @@ set(monitor_ts_files
     ${CMAKE_CURRENT_SOURCE_DIR}/freesbee-monitor_pt_BR.ts
 )
 
+# Each platform builds only its own sampler, so both are listed here too:
+# refreshing on one platform must not drop the other's strings.
 qt_add_lupdate(
     SOURCE_TARGETS monitor_core freesbee-monitor
+    SOURCES
+        ${PROJECT_SOURCE_DIR}/src/sampler/freebsd_sampler.cpp
+        ${PROJECT_SOURCE_DIR}/src/sampler/linux_sampler.cpp
     TS_FILES ${monitor_ts_files}
     NO_GLOBAL_TARGET
     LUPDATE_TARGET monitor_update_translations

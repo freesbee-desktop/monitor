@@ -14,7 +14,10 @@ public:
     virtual ~SystemSampler() = default;
 
     virtual SystemSnapshot sample() = 0;
-    virtual ActionResult sendSignal(qint64 pid, bool forceStop) = 0;
+    // startTime is the ProcessEntry::startTime the user saw: when the PID now
+    // belongs to a process that started at another time, the original process
+    // has exited and its PID was reused, so nothing is sent.
+    virtual ActionResult sendSignal(qint64 pid, qint64 startTime, bool forceStop) = 0;
     virtual bool isDemo() const { return false; }
 };
 

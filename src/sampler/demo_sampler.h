@@ -13,7 +13,7 @@ public:
     DemoSampler();
 
     SystemSnapshot sample() override;
-    ActionResult sendSignal(qint64 pid, bool forceStop) override;
+    ActionResult sendSignal(qint64 pid, qint64 startTime, bool forceStop) override;
     bool isDemo() const override { return true; }
 
 private:

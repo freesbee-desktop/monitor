@@ -29,6 +29,21 @@ QByteArray readProcFile(const QString &path)
     return f.read(kMaxProcFileBytes);
 }
 
+// Field 22 of /proc/<pid>/stat (start time in clock ticks since boot), or -1.
+qint64 startTimeOfPid(qint64 pid)
+{
+    const QByteArray raw = readProcFile(QStringLiteral("/proc/%1/stat").arg(pid));
+    const int closeParen = raw.lastIndexOf(')');
+    if (closeParen < 0)
+        return -1;
+    const QList<QByteArray> fields = raw.mid(closeParen + 2).simplified().split(' ');
+    if (fields.size() < 20)
+        return -1;
+    bool ok = false;
+    const qint64 value = fields[19].toLongLong(&ok);
+    return ok ? value : -1;
+}
+
 QString formatLinuxProcState(char c)
 {
     switch (c) {
@@ -385,13 +400,14 @@ void LinuxSampler::sampleProcesses(QVector<ProcessEntry> &out, quint64 totalCpuD
 
         const QString comm = sanitizeText(QString::fromLocal8Bit(statRaw.mid(openParen + 1, closeParen - openParen - 1)), 64);
         const QList<QByteArray> fields = statRaw.mid(closeParen + 2).simplified().split(' ');
-        if (fields.size() < 18)
+        if (fields.size() < 20)
             continue;
 
         const char stateChar = fields[0].isEmpty() ? '?' : fields[0][0];
         const quint64 utime = fields[11].toULongLong();
         const quint64 stime = fields[12].toULongLong();
         const int threads = qMax(1, fields[17].toInt());
+        const qint64 startTime = fields[19].toLongLong(); // field 22 of /proc/<pid>/stat
         const quint64 procTicks = utime + stime;
         nextTicks.insert(pid, procTicks);
 
@@ -432,13 +448,14 @@ void LinuxSampler::sampleProcesses(QVector<ProcessEntry> &out, quint64 totalCpuD
         entry.cpuPercent = cpuPct;
         entry.rssBytes = rssBytes;
         entry.ownedByCurrentUser = (static_cast<uid_t>(uid) == myUid && pid > 1 && pid != myPid);
+        entry.startTime = startTime;
         out.append(entry);
     }
 
     m_prevProcTicks = std::move(nextTicks);
 }
 
-ActionResult LinuxSampler::sendSignal(qint64 pid, bool forceStop)
+ActionResult LinuxSampler::sendSignal(qint64 pid, qint64 startTime, bool forceStop)
 {
     if (pid <= 1)
         return {false, QCoreApplication::translate("MonitorSampler", "System processes cannot be stopped.")};
@@ -460,6 +477,9 @@ ActionResult LinuxSampler::sendSignal(qint64 pid, bool forceStop)
             break;
         }
     }
+
+    if (startTimeOfPid(pid) != startTime)
+        return {false, QCoreApplication::translate("MonitorSampler", "Process %1 is no longer running.").arg(pid)};
 
     if (!foundUid || procUid != ::geteuid())
         return {false, QCoreApplication::translate("MonitorSampler", "You can only stop processes owned by your user.")};

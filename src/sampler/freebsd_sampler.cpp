@@ -37,6 +37,11 @@ bool readSysctlValue(const char *name, T &out)
     return ::sysctlbyname(name, &out, &len, nullptr, 0) == 0 && len == sizeof(T);
 }
 
+qint64 startTimeOf(const struct kinfo_proc &kp)
+{
+    return static_cast<qint64>(kp.ki_start.tv_sec) * 1000000 + static_cast<qint64>(kp.ki_start.tv_usec);
+}
+
 QString readSysctlString(const char *name)
 {
     size_t len = 0;
@@ -452,13 +457,14 @@ void FreeBsdSampler::sampleProcesses(QVector<ProcessEntry> &out, int &jailCount)
         entry.cpuPercent = qBound(0.0, (100.0 * static_cast<double>(kp.ki_pctcpu)) / static_cast<double>(FSCALE), 100.0 * m_staticHost.coreCount);
         entry.rssBytes = kp.ki_rssize > 0 ? static_cast<quint64>(kp.ki_rssize) * pageSize : 0;
         entry.ownedByCurrentUser = (kp.ki_uid == myUid && kp.ki_pid > 1 && kp.ki_pid != ::getpid());
+        entry.startTime = startTimeOf(kp);
         out.append(entry);
     }
 
     jailCount = activeJails.size();
 }
 
-ActionResult FreeBsdSampler::sendSignal(qint64 pid, bool forceStop)
+ActionResult FreeBsdSampler::sendSignal(qint64 pid, qint64 startTime, bool forceStop)
 {
     if (pid <= 1)
         return {false, QCoreApplication::translate("MonitorSampler", "System processes cannot be stopped.")};
@@ -469,7 +475,7 @@ ActionResult FreeBsdSampler::sendSignal(qint64 pid, bool forceStop)
     int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, static_cast<int>(pid)};
     struct kinfo_proc kp{};
     size_t len = sizeof(kp);
-    if (::sysctl(mib, 4, &kp, &len, nullptr, 0) != 0 || len < sizeof(kp))
+    if (::sysctl(mib, 4, &kp, &len, nullptr, 0) != 0 || len < sizeof(kp) || startTimeOf(kp) != startTime)
         return {false, QCoreApplication::translate("MonitorSampler", "Process %1 is no longer running.").arg(pid)};
 
     if (kp.ki_uid != ::geteuid())

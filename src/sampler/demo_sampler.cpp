@@ -6,6 +6,16 @@
 namespace freesbee::monitor {
 
 namespace {
+
+// A fixed start time per demo PID, so the PID-reuse check works in --demo too.
+qint64 demoStartTime(qint64 pid)
+{
+    return 1798200000LL * 1000000 + pid;
+}
+
+} // namespace
+
+namespace {
 constexpr quint64 GiB = 1024ULL * 1024ULL * 1024ULL;
 constexpr quint64 MiB = 1024ULL * 1024ULL;
 constexpr quint64 TiB = 1024ULL * GiB;
@@ -100,7 +110,8 @@ SystemSnapshot DemoSampler::sample()
     };
 
     snap.processes.reserve(fixture.size());
-    for (const ProcessEntry &p : fixture) {
+    for (ProcessEntry p : fixture) {
+        p.startTime = demoStartTime(p.pid);
         if (!m_stoppedPids.contains(p.pid))
             snap.processes.append(p);
     }
@@ -108,10 +119,12 @@ SystemSnapshot DemoSampler::sample()
     return snap;
 }
 
-ActionResult DemoSampler::sendSignal(qint64 pid, bool forceStop)
+ActionResult DemoSampler::sendSignal(qint64 pid, qint64 startTime, bool forceStop)
 {
     if (pid <= 1)
         return {false, QCoreApplication::translate("MonitorSampler", "System processes cannot be stopped.")};
+    if (m_stoppedPids.contains(pid) || startTime != demoStartTime(pid))
+        return {false, QCoreApplication::translate("MonitorSampler", "Process %1 is no longer running.").arg(pid)};
     if (pid == 1184 || pid == 1092 || pid == 892 || pid == 412)
         return {false, QCoreApplication::translate("MonitorSampler", "You can only stop processes owned by your user.")};
 

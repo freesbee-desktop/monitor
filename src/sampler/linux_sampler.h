@@ -15,7 +15,7 @@ public:
     LinuxSampler();
 
     SystemSnapshot sample() override;
-    ActionResult sendSignal(qint64 pid, bool forceStop) override;
+    ActionResult sendSignal(qint64 pid, qint64 startTime, bool forceStop) override;
 
 private:
     struct CpuCounters {

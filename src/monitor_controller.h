@@ -135,8 +135,9 @@ public:
     Q_INVOKABLE void refreshNow();
     Q_INVOKABLE void togglePaused();
     Q_INVOKABLE void setSortColumn(const QString &column);
-    Q_INVOKABLE void endProcess(qint64 pid);
-    Q_INVOKABLE void forceQuitProcess(qint64 pid);
+    // startTime is the process's "startTime" from the processes list.
+    Q_INVOKABLE void endProcess(qint64 pid, qint64 startTime);
+    Q_INVOKABLE void forceQuitProcess(qint64 pid, qint64 startTime);
     Q_INVOKABLE void clearStatusMessage();
     Q_INVOKABLE void openExternalUrl(const QString &url);
 
@@ -156,7 +157,7 @@ private:
     void takeSample();
     void rebuildProcessList();
     void rebuildFileSystems();
-    void sendProcessSignal(qint64 pid, bool forceStop);
+    void sendProcessSignal(qint64 pid, qint64 startTime, bool forceStop);
     void setStatus(const QString &msg, bool isError);
 
     std::unique_ptr<freesbee::monitor::SystemSampler> m_sampler;

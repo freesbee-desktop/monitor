@@ -1,4 +1,6 @@
 #include "monitor_controller.h"
+
+#include <QLocale>
 #include "monitor_format.h"
 
 #include <QDesktopServices>
@@ -91,9 +93,9 @@ QString MonitorController::cpuPercentText() const
 QString MonitorController::loadAverageText() const
 {
     return QStringLiteral("%1 · %2 · %3")
-        .arg(m_snapshot.cpu.load1, 0, 'f', 2)
-        .arg(m_snapshot.cpu.load5, 0, 'f', 2)
-        .arg(m_snapshot.cpu.load15, 0, 'f', 2);
+        .arg(QLocale().toString(m_snapshot.cpu.load1, 'f', 2))
+        .arg(QLocale().toString(m_snapshot.cpu.load5, 'f', 2))
+        .arg(QLocale().toString(m_snapshot.cpu.load15, 'f', 2));
 }
 
 QString MonitorController::memorySummaryText() const
@@ -214,21 +216,21 @@ void MonitorController::togglePaused()
     setPaused(!m_paused);
 }
 
-void MonitorController::endProcess(qint64 pid)
+void MonitorController::endProcess(qint64 pid, qint64 startTime)
 {
-    sendProcessSignal(pid, false);
+    sendProcessSignal(pid, startTime, false);
 }
 
-void MonitorController::forceQuitProcess(qint64 pid)
+void MonitorController::forceQuitProcess(qint64 pid, qint64 startTime)
 {
-    sendProcessSignal(pid, true);
+    sendProcessSignal(pid, startTime, true);
 }
 
-void MonitorController::sendProcessSignal(qint64 pid, bool forceStop)
+void MonitorController::sendProcessSignal(qint64 pid, qint64 startTime, bool forceStop)
 {
     if (!m_sampler)
         return;
-    const ActionResult res = m_sampler->sendSignal(pid, forceStop);
+    const ActionResult res = m_sampler->sendSignal(pid, startTime, forceStop);
     setStatus(res.message, !res.ok);
     if (res.ok)
         takeSample();
@@ -346,6 +348,7 @@ void MonitorController::rebuildProcessList()
         item.insert(QStringLiteral("cpuText"), formatPercent(proc.cpuPercent));
         item.insert(QStringLiteral("memoryText"), proc.rssBytes > 0 ? formatBytes(proc.rssBytes) : QStringLiteral("—"));
         item.insert(QStringLiteral("owned"), proc.ownedByCurrentUser);
+        item.insert(QStringLiteral("startTime"), proc.startTime);
         m_filteredProcesses.append(item);
     }
 

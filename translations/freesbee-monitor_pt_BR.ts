@@ -84,7 +84,7 @@
 <context>
     <name>MonitorController</name>
     <message>
-        <location filename="../src/monitor_controller.cpp" line="+108"/>
+        <location filename="../src/monitor_controller.cpp" line="+110"/>
         <source>None</source>
         <translation>Nenhum</translation>
     </message>
@@ -92,32 +92,37 @@
 <context>
     <name>MonitorSampler</name>
     <message>
-        <location filename="../src/sampler/demo_sampler.cpp" line="+24"/>
-        <location filename="../src/sampler/linux_sampler.cpp" line="+109"/>
+        <location filename="../src/sampler/demo_sampler.cpp" line="+34"/>
+        <location filename="../src/sampler/linux_sampler.cpp" line="+124"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+114"/>
         <source>%1 · %2 cores</source>
         <translation>%1 · %2 núcleos</translation>
     </message>
     <message>
         <location line="+50"/>
         <location filename="../src/sampler/linux_sampler.cpp" line="-74"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="-55"/>
         <source>Running</source>
         <translation>Em execução</translation>
     </message>
     <message>
         <location line="+1"/>
         <location filename="../src/sampler/linux_sampler.cpp" line="+2"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+1"/>
         <source>Sleeping</source>
         <translation>Suspenso</translation>
     </message>
     <message>
-        <location line="+39"/>
-        <location filename="../src/sampler/linux_sampler.cpp" line="+407"/>
+        <location line="+40"/>
+        <location filename="../src/sampler/linux_sampler.cpp" line="+409"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+410"/>
         <source>System processes cannot be stopped.</source>
         <translation>Processos do sistema não podem ser encerrados.</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <location filename="../src/sampler/linux_sampler.cpp" line="+21"/>
+        <location line="+4"/>
+        <location filename="../src/sampler/linux_sampler.cpp" line="+24"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+12"/>
         <source>You can only stop processes owned by your user.</source>
         <translation>Você só pode encerrar processos pertencentes ao seu usuário.</translation>
     </message>
@@ -132,27 +137,30 @@
         <translation>Sinal SIGTERM enviado ao processo de demonstração %1.</translation>
     </message>
     <message>
-        <location filename="../src/sampler/linux_sampler.cpp" line="-427"/>
+        <location filename="../src/sampler/linux_sampler.cpp" line="-432"/>
         <source>Disk Sleep</source>
         <translation>Aguardando disco</translation>
     </message>
     <message>
         <location line="+2"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="-421"/>
         <source>Stopped</source>
         <translation>Parado</translation>
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+1"/>
         <source>Zombie</source>
         <translation>Zumbi</translation>
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+4"/>
         <source>Unknown</source>
         <translation>Desconhecido</translation>
     </message>
     <message>
-        <location filename="../src/sampler/freebsd_sampler.cpp" line="+57"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="-3"/>
         <source>Idle</source>
         <translation>Ocioso</translation>
     </message>
@@ -168,31 +176,39 @@
     </message>
     <message>
         <location filename="../src/sampler/linux_sampler.cpp" line="+70"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+52"/>
         <source>%1 cores</source>
         <translation>%1 núcleos</translation>
     </message>
     <message>
-        <location line="+334"/>
+        <location line="+336"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+355"/>
         <source>System Monitor cannot stop itself.</source>
         <translation>O Monitor do Sistema não pode encerrar a si mesmo.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location filename="../src/sampler/demo_sampler.cpp" line="-7"/>
+        <location filename="../src/sampler/linux_sampler.cpp" line="+4"/>
+        <location line="+15"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+7"/>
         <source>Process %1 is no longer running.</source>
         <translation>O processo %1 não está mais em execução.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location filename="../src/sampler/linux_sampler.cpp" line="+7"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+7"/>
         <source>Could not signal process %1: %2.</source>
         <translation>Não foi possível sinalizar o processo %1: %2.</translation>
     </message>
     <message>
         <location line="+4"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+4"/>
         <source>Sent SIGKILL to process %1.</source>
         <translation>Sinal SIGKILL enviado ao processo %1.</translation>
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../src/sampler/freebsd_sampler.cpp" line="+1"/>
         <source>Sent SIGTERM to process %1.</source>
         <translation>Sinal SIGTERM enviado ao processo %1.</translation>
     </message>
@@ -282,7 +298,7 @@
 <context>
     <name>ProcessesView</name>
     <message>
-        <location filename="../qml/ProcessesView.qml" line="+54"/>
+        <location filename="../qml/ProcessesView.qml" line="+60"/>
         <source>Processes</source>
         <translation>Processos</translation>
     </message>

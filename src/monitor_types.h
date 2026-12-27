@@ -76,6 +76,10 @@ struct ProcessEntry {
     double cpuPercent = 0.0;
     quint64 rssBytes = 0;
     bool ownedByCurrentUser = false;
+    // When the process started, in the platform's own units (microseconds on
+    // FreeBSD, clock ticks since boot on Linux). Only compared for equality:
+    // a PID with a different start time is a different process.
+    qint64 startTime = 0;
 };
 
 struct SystemSnapshot {
