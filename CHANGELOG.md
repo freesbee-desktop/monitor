@@ -4,6 +4,8 @@
 
 - Build: built as C++20 (C++17 before), the standard Freesbee and its apps
   follow.
+- Fix: the File, View and Help menus showed no name in the menu bar, and Help
+  appeared twice.
 
 ## 0.45.0
 

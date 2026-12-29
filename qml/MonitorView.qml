@@ -15,7 +15,7 @@ Item {
 
     readonly property var menus: [
         {
-            title: qsTr("File"),
+            label: qsTr("File"),
             items: [
                 {
                     label: qsTr("Refresh Now"),
@@ -36,7 +36,7 @@ Item {
             ]
         },
         {
-            title: qsTr("View"),
+            label: qsTr("View"),
             items: [
                 {
                     label: qsTr("Resources"),
@@ -61,7 +61,7 @@ Item {
             ]
         },
         {
-            title: qsTr("Help"),
+            label: qsTr("Help"),
             items: [
                 {
                     label: qsTr("About System Monitor"),
